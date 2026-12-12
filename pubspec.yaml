@@ -19,7 +19,7 @@ dependencies:
   pdf_multilingual: ^0.1.1
   printing: ^5.14.2
 
-  excel_ce: ^5.0.1
+  excel_plus: ^2.29.4
 
   share_plus: ^10.1.4
   cross_file: ^0.3.4+2
