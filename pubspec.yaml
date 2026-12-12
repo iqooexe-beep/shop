@@ -1,25 +1,35 @@
+
 name: dokaner_hisab
 description: বাংলা দোকান হিসাব ও গ্রাহকের বাকি ব্যবস্থাপনা অ্যাপ।
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.12.0 <4.0.0'
+  sdk: '>=3.4.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
+
   sqflite: ^2.4.2
   path: ^1.9.1
   intl: ^0.20.2
-  pdf: ^3.13.1
-  printing: ^5.14.2
-  share_plus: ^10.1.4
-  path_provider: ^2.1.5
-  shared_preferences: ^2.5.3
+
+  # PDF generation
+  pdf: ^3.11.3
   pdf_multilingual: ^0.1.1
+  printing: ^5.14.2
+
+  # Excel export
   excel: ^4.0.6
+
+  # Sharing and file handling
+  share_plus: ^10.1.4
   cross_file: ^0.3.4+2
+  path_provider: ^2.1.5
+
+  # Settings storage
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:
@@ -28,14 +38,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/fonts/
+
   fonts:
     - family: NotoSansBengali
       fonts:
         - asset: assets/fonts/NotoSansBengali.ttf
-        - asset: assets/fonts/NotoSansBengali-Bold.ttf
-          weight: 700
-    - family: NotoSerifBengali
-      fonts:
-        - asset: assets/fonts/NotoSerifBengali-Regular.ttf
-        - asset: assets/fonts/NotoSerifBengali-Bold.ttf
-          weight: 700
