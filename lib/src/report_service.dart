@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'package:cross_file/cross_file.dart';
 import 'package:excel_ce/excel_ce.dart';
 import 'package:flutter/services.dart';
-import 'package:pdf/pdf.dart' show PdfColor;
+import 'package:pdf/pdf.dart' show PdfColor, PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf_multilingual/pdf_multilingual.dart';
 import 'package:printing/printing.dart';
