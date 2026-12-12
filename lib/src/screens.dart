@@ -1,9 +1,12 @@
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'database.dart';
 import 'models.dart';
 import 'formatters.dart';
+import 'report_service.dart';
+import 'settings_service.dart';
 
 const _green = Color(0xFF087A4B);
 const _red = Color(0xFFC34242);
@@ -25,6 +28,7 @@ class _MainShellState extends State<MainShell> {
     AreasScreen(),
     HistoryScreen(),
     ReportsScreen(),
+    SettingsScreen(),
   ];
 
   final titles = const [
@@ -34,6 +38,7 @@ class _MainShellState extends State<MainShell> {
     'এলাকা',
     'লেনদেনের ইতিহাস',
     'রিপোর্ট',
+    'সেটিংস',
   ];
 
   void selectPage(int value) {
@@ -123,6 +128,12 @@ class _MainShellState extends State<MainShell> {
                 selected: index == 5,
                 onTap: () => selectPage(5),
               ),
+              _drawerItem(
+                icon: Icons.settings_outlined,
+                title: 'সেটিংস',
+                selected: index == 6,
+                onTap: () => selectPage(6),
+              ),
               const Spacer(),
               const Padding(
                 padding: EdgeInsets.all(16),
@@ -182,25 +193,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     await future;
   }
 
-  String liveDate() {
-    const months = [
-      'জানুয়ারি',
-      'ফেব্রুয়ারি',
-      'মার্চ',
-      'এপ্রিল',
-      'মে',
-      'জুন',
-      'জুলাই',
-      'আগস্ট',
-      'সেপ্টেম্বর',
-      'অক্টোবর',
-      'নভেম্বর',
-      'ডিসেম্বর',
-    ];
-
-    final now = DateTime.now();
-    return '${bnNumber(now.day)} ${months[now.month - 1]}';
-  }
+  String liveDate() => DateFormat('d MMMM', 'en_US').format(DateTime.now());
 
   @override
   Widget build(BuildContext context) {
@@ -720,6 +713,14 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
                 await reload();
               }
 
+              if (value == 'pdf') {
+                try {
+                  await ReportService.shareCustomerPdf(customer);
+                } catch (e) {
+                  if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('PDF তৈরি করা যায়নি: $e')));
+                }
+              }
+
               if (value == 'delete') {
                 final ok = await confirm(
                   context,
@@ -748,6 +749,10 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
               PopupMenuItem(
                 value: 'edit',
                 child: Text('ক্রেতার তথ্য সম্পাদনা'),
+              ),
+              PopupMenuItem(
+                value: 'pdf',
+                child: Text('সম্পূর্ণ হিসাব PDF ডাউনলোড'),
               ),
               PopupMenuItem(
                 value: 'delete',
@@ -1083,6 +1088,15 @@ class _ReportsScreenState extends State<ReportsScreen> {
         return ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                FilledButton.icon(onPressed: () async { try { await ReportService.shareFullPdf(); } catch (e) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('PDF তৈরি করা যায়নি: $e'))); } }, icon: const Icon(Icons.picture_as_pdf), label: const Text('সম্পূর্ণ PDF')),
+                OutlinedButton.icon(onPressed: () async { try { await ReportService.shareExcel(); } catch (e) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Excel তৈরি করা যায়নি: $e'))); } }, icon: const Icon(Icons.table_view), label: const Text('Excel ডাউনলোড')),
+              ],
+            ),
+            const SizedBox(height: 14),
             SegmentedButton<String>(
               segments: const [
                 ButtonSegment(value: 'day', label: Text('আজ')),
@@ -1112,6 +1126,61 @@ class _ReportsScreenState extends State<ReportsScreen> {
         );
       },
     );
+  }
+}
+
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  final shop = TextEditingController();
+  final owner = TextEditingController();
+  final year = TextEditingController();
+  bool loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    ReportSettings.load().then((settings) {
+      if (!mounted) return;
+      shop.text = settings.shopName;
+      owner.text = settings.ownerName;
+      year.text = settings.reportYear;
+      setState(() => loading = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    shop.dispose(); owner.dispose(); year.dispose(); super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (loading) return const Center(child: CircularProgressIndicator());
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      const Text('রিপোর্টের শিরোনাম', style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 8),
+      const Text('এই তথ্য PDF ও Excel রিপোর্টে দেখানো হবে।'),
+      const SizedBox(height: 16),
+      TextField(controller: shop, decoration: const InputDecoration(labelText: 'দোকানের নাম')),
+      const SizedBox(height: 12),
+      TextField(controller: owner, decoration: const InputDecoration(labelText: 'মালিকের নাম')),
+      const SizedBox(height: 12),
+      TextField(controller: year, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'রিপোর্টের বছর')),
+      const SizedBox(height: 18),
+      FilledButton.icon(onPressed: () async {
+        if (shop.text.trim().isEmpty || owner.text.trim().isEmpty || year.text.trim().isEmpty) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('সব তথ্য পূরণ করুন।'))); return;
+        }
+        await ReportSettings.save(shopName: shop.text, ownerName: owner.text, reportYear: year.text);
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('সেটিংস সংরক্ষণ হয়েছে।')));
+      }, icon: const Icon(Icons.save), label: const Text('সংরক্ষণ')),
+    ]);
   }
 }
 
@@ -1390,11 +1459,15 @@ Future<void> showAreaDialog(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(area == null ? 'নতুন এলাকা' : 'এলাকা সম্পাদনা'),
-        content: TextField(
+        scrollable: true,
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: TextField(
           controller: name,
           autofocus: true,
           decoration: const InputDecoration(labelText: 'এলাকার নাম'),
         ),
+      ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),

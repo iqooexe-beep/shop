@@ -72,7 +72,7 @@ class HisabDatabase {
       FROM customers c LEFT JOIN areas a ON a.id=c.area_id
       LEFT JOIN ledger l ON l.customer_id=c.id
       ${where.isEmpty ? '' : 'WHERE ${where.join(' AND ')}'}
-      GROUP BY c.id ORDER BY c.name COLLATE NOCASE
+      GROUP BY c.id ORDER BY c.created_at DESC, c.id DESC
     ''', args);
     return rows.map(Customer.fromMap).toList();
   }

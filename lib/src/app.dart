@@ -9,9 +9,12 @@ class HisabApp extends StatelessWidget {
     const green = Color(0xFF087A4B);
     return MaterialApp(
       title: 'দোকানের হিসাব',
+      locale: const Locale('bn', 'BD'),
+      supportedLocales: const [Locale('bn', 'BD'), Locale('en', 'US')],
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'NotoSansBengali',
         colorScheme: ColorScheme.fromSeed(seedColor: green, surface: const Color(0xFFF7FBF8)),
         scaffoldBackgroundColor: const Color(0xFFF7FBF8),
         appBarTheme: const AppBarTheme(backgroundColor: Color(0xFFF7FBF8), centerTitle: false),
