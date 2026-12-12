@@ -19,9 +19,11 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
   int index = 0;
 
-  final pages = const [
+  final List<Widget> pages = const [
     DashboardScreen(),
     JomaScreen(),
     CustomersScreen(),
@@ -31,7 +33,7 @@ class _MainShellState extends State<MainShell> {
     SettingsScreen(),
   ];
 
-  final titles = const [
+  final List<String> titles = const [
     'ড্যাশবোর্ড',
     'নতুন জমা',
     'ক্রেতা',
@@ -42,29 +44,32 @@ class _MainShellState extends State<MainShell> {
   ];
 
   void selectPage(int value) {
+    if (value < 0 || value >= pages.length) return;
+
     setState(() => index = value);
-    Navigator.pop(context);
+    _scaffoldKey.currentState?.closeDrawer();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      key: _scaffoldKey,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Text(
           titles[index],
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-        leading: Builder(
-          builder: (context) => IconButton(
-            tooltip: 'মেনু',
-            icon: const Icon(Icons.menu),
-            onPressed: () => Scaffold.of(context).openDrawer(),
-          ),
+        leading: IconButton(
+          tooltip: 'মেনু খুলুন',
+          icon: const Icon(Icons.menu),
+          onPressed: () => _scaffoldKey.currentState?.openDrawer(),
         ),
       ),
       drawer: Drawer(
         child: SafeArea(
-          child: Column(
+          child: ListView(
+            padding: EdgeInsets.zero,
             children: [
               Container(
                 width: double.infinity,
@@ -134,9 +139,9 @@ class _MainShellState extends State<MainShell> {
                 selected: index == 6,
                 onTap: () => selectPage(6),
               ),
-              const Spacer(),
+              const Divider(height: 20),
               const Padding(
-                padding: EdgeInsets.all(16),
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: Text(
                   'দোকানের হিসাব',
                   style: TextStyle(color: Colors.black45),
