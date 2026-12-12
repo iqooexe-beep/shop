@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
-import 'package:excel_ce/excel.dart';
+import 'package:excel_ce/excel_ce.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart' show PdfColor;
 import 'package:pdf/widgets.dart' as pw;
