@@ -2,7 +2,7 @@
 import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
-import 'package:excel_ce/excel_ce.dart';
+import 'package:excel_plus/excel_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:pdf/pdf.dart' show PdfColor, PdfPageFormat;
 import 'package:pdf/widgets.dart' as pw;
@@ -374,7 +374,7 @@ class ReportService {
       ]);
     }
 
-    final bytes = excel.encode();
+    final bytes = excel.save();
 
     if (bytes == null) {
       throw StateError('Excel ফাইল তৈরি করা যায়নি।');
