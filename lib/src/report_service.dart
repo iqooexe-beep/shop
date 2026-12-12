@@ -35,7 +35,7 @@ class ReportService {
 
     document.addPage(
       pw.Page(
-        pageFormat: pw.PdfPageFormat.a4,
+        pageFormat: PdfPageFormat.a4,
         margin: const pw.EdgeInsets.all(34),
         build: (context) => pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.stretch,
